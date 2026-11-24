@@ -119,6 +119,9 @@ uv run modal run src/chibi_asr/modal/app.py::asr_ja_bench
 uv run modal run src/chibi_asr/modal/app.py::evaluate --checkpoint /vol/runs/final/40000 --tag final --asr-ja-bench
 ```
 
+To run a model you trained in the browser, convert it and load it with
+[chibi-runtime](https://github.com/simulacra-inc/chibi-runtime#your-own-model).
+
 ## Acknowledgements
 
 - The training audio is [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), used under Article 30-4 of the Japanese Copyright Act and not redistributed, and the Japanese train and other sets of [Common Voice 17](https://commonvoice.mozilla.org/) (CC0).
