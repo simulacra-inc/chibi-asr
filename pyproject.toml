@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chibi-asr"
+version = "0.1.0"
+description = "A small Japanese speech recognizer: 16 kHz audio to its reading in kana and its display text"
+readme = "README.md"
+authors = [{ name = "Sakasegawa" }]
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.4,<3", "numpy>=1.24,<3", "safetensors>=0.4"]
+
+[project.optional-dependencies]
+# Haqumei makes the reading labels; the released model's labels were made with 0.12.4.
+data = ["haqumei==0.12.4", "soundfile>=0.12,<1", "scipy>=1.10", "huggingface-hub>=0.34,<2", "pyarrow>=15",
+        "requests>=2", "transformers>=4.50,<5", "rapidfuzz>=3"]
+modal = ["modal>=1.5"]
+
+[project.scripts]
+chibi-asr = "chibi_asr.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "soundfile>=0.12,<1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
