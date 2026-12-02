@@ -45,9 +45,14 @@ bench_image = (modal.Image.from_registry("python:3.11-slim-trixie").apt_install(
                .pip_install("numpy<3", "soundfile>=0.12,<1", "pyarrow>=15", "huggingface_hub")
                .env({"PYTHONUNBUFFERED": "1"}).add_local_python_source("chibi_asr"))
 # torch 2.10.0 trained the released model.
-torch_image = (modal.Image.debian_slim(python_version="3.11")
-               .pip_install("torch==2.10.0", "numpy<3", "safetensors>=0.4", "soundfile>=0.12,<1")
-               .env({"PYTHONUNBUFFERED": "1"}).add_local_python_source("chibi_asr"))
+torch_base = (modal.Image.debian_slim(python_version="3.11")
+              .pip_install("torch==2.10.0", "numpy<3", "safetensors>=0.4", "soundfile>=0.12,<1")
+              .env({"PYTHONUNBUFFERED": "1"}))
+torch_image = torch_base.add_local_python_source("chibi_asr")
+# jacer 1.2.0, as pyproject's bench group pins it.
+eval_image = (torch_base.apt_install("git")
+              .pip_install("jacer @ git+https://github.com/third-intelligence/jacer@b861959fe0a8f67f47c848d19c1a9cb8a32e1c2e")
+              .add_local_python_source("chibi_asr"))
 
 
 @app.function(image=labels, volumes={"/vol": volume}, timeout=6 * 3600, cpu=2, memory=4096, max_containers=48,
@@ -223,14 +228,14 @@ def train(name: str):
     print(f"spawned {name}: {train_run.spawn(name, C.source()['commit']).object_id}")
 
 
-@app.function(image=torch_image, gpu="L40S", cpu=8, memory=32768, timeout=8 * 3600, volumes={"/vol": volume})
+@app.function(image=eval_image, gpu="L40S", cpu=8, memory=32768, timeout=8 * 3600, volumes={"/vol": volume})
 def evaluate_run(checkpoint: str, tag: str, bench: bool):
     from chibi_asr import evaluate as E
     if bench:
         from chibi_asr.prepare.asr_ja_bench import SUBSETS
         args = [checkpoint, "--out", f"/vol/compare/{tag}/asr-ja-bench-v1.1"]
         for name in SUBSETS:
-            args += ["--test", f"{name}={BENCH / name}.npz"]
+            args += ["--bench", f"{name}={BENCH / name}.npz"]
     else:
         args = [checkpoint, "--out", f"/vol/compare/{tag}", "--test", "jsut=/vol/eval/jsut500.npz"]
         for name in ("fleurs", "cv"):
@@ -243,10 +248,14 @@ def evaluate_run(checkpoint: str, tag: str, bench: bool):
 @app.local_entrypoint()
 def evaluate(checkpoint: str, tag: str, asr_ja_bench: bool = False):
     """Transcribes the test and dev sets into /vol/compare/<tag>, choosing w_ctc and b_len on dev; with
-    --asr-ja-bench, the five subsets of asr-ja-bench v1.1 with the checkpoint's own w_ctc and b_len."""
-    from chibi_asr.evaluate import show
-    for name, scores in evaluate_run.remote(checkpoint, tag, asr_ja_bench).items():
-        print(show(name, scores))
+    --asr-ja-bench, the five subsets of asr-ja-bench v1.1 with the checkpoint's own w_ctc and b_len, scored with jacer."""
+    from chibi_asr.evaluate import show, show_bench
+    scores = evaluate_run.remote(checkpoint, tag, asr_ja_bench)
+    if asr_ja_bench:
+        print(show_bench(scores["asr-ja-bench"]))
+    else:
+        for name, s in scores.items():
+            print(show(name, s))
 
 
 @app.function(image=bench_image, volumes={"/vol": volume}, cpu=8, memory=32768, timeout=6 * 3600, secrets=hf)

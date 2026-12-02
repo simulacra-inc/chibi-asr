@@ -18,38 +18,39 @@ chibi-asr is in development, and its weights are not published yet.
 
 ## Benchmarks
 
-Accuracy is the character error rate of the display text on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1 (18,318 utterances from five sets, punctuation removed and numbers written one way), next to small Japanese models on Hugging Face and two larger ones, each decoded as its card shows. Speed is chibi-runtime's in Chrome on an Apple M5, on one thread, on 500 sentences of JSUT.
+Accuracy is the character error rate of the display text on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1 (18,318 utterances from five sets, 23.4 hours), scored with [jacer](https://github.com/third-intelligence/jacer) 1.2 as [Haas-ja-v1.0's card](https://huggingface.co/third-intelligence/Haas-ja-v1.0) scores it: CER strict in each set, and the mean over the sets weighted by their hours, beside which flex accepts a word in kanji or in kana and kana compares the readings. chibi-asr is next to small Japanese models on Hugging Face and two larger ones, each decoded as its card shows. Speed is chibi-runtime's in Chrome on an Apple M5, on one thread, on 500 sentences of JSUT.
 
 <table><tr>
 <td><img src="assets/benchmarks-accuracy.png" alt="Character error rates on asr-ja-bench v1.1, by model size" width="520"></td>
 <td><img src="assets/benchmarks-speed.png" alt="Speed in the browser" width="380"></td>
 </tr></table>
 
-| Model | Parameters | JSUT | JVNV | TEDxJP-10K | FLEURS | SpeechBSD | All |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| [whisper-ja-22M](https://huggingface.co/efwkjn/whisper-ja-22M)¹ | 21.8M | 13.7% | 8.3% | 19.4% | 18.5% | 14.9% | 15.9% |
-| [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 9.1% | 11.6% | 12.7% | 10.5% | 8.6% | 10.9% |
-| [moonshine-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-tiny-ja) | 27.1M | 10.5% | 14.9% | 22.0% | 12.8% | 11.1% | 15.9% |
-| **chibi-asr** | 27.7M | **10.1%** | **9.5%** | **16.9%** | **9.4%** | **8.9%** | **12.7%** |
-| chibi-asr, decoder only | 27.7M | 11.2% | 11.4% | 15.2% | 9.8% | 10.1% | 12.6% |
-| [whisper-tiny](https://huggingface.co/openai/whisper-tiny), language ja² | 37.8M | 34.7% | 91.1% | 39.6% | 40.9% | 38.9% | 43.9% |
-| [whisper-ja-51M](https://huggingface.co/efwkjn/whisper-ja-51M)¹ | 51.4M | 9.4% | 6.5% | 14.5% | 10.0% | 9.9% | 11.2% |
-| [moonshine-base-ja](https://huggingface.co/moonshine-ai/moonshine-base-ja) | 61.5M | 9.6% | 17.8% | 20.2% | 10.5% | 14.8% | 15.4% |
-| [whisper-base](https://huggingface.co/openai/whisper-base), language ja² | 72.6M | 24.0% | 68.1% | 25.4% | 25.0% | 19.4% | 29.1% |
-| [japanese-wav2vec2-base-rs35kh](https://huggingface.co/reazon-research/japanese-wav2vec2-base-rs35kh) | 96.7M | 10.4% | 16.1% | 16.2% | 15.2% | 12.6% | 14.0% |
-| [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh) | 98.2M | 9.6% | 9.6% | 12.6% | 10.6% | 9.1% | 10.9% |
-| [japanese-hubert-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-hubert-base-k2-rs35kh) | 98.4M | 9.8% | 25.1% | 11.7% | 10.5% | 8.9% | 12.3% |
-| [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 112.9M | 7.9% | 8.9% | 10.3% | 7.4% | 10.1% | 9.2% |
-| [kodama-ja-streaming-small](https://huggingface.co/ayousanz/kodama-ja-streaming-small)³ | 140.1M | 26.0% | 13.3% | 36.2% | 14.8% | 16.3% | 27.0% |
-| [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 159M | 6.4% | 8.2% | 8.8% | 7.4% | 5.5% | 7.6% |
-| [whisper-small-ja](https://huggingface.co/vumichien/whisper-small-ja) | 241.7M | 17.1% | 24.4% | 24.1% | 16.4% | 14.7% | 20.5% |
-| [whisper-large-v3](https://huggingface.co/openai/whisper-large-v3), language ja | 1.55B | 6.9% | 5.8% | 9.0% | 5.1% | 5.2% | 7.3% |
+| Model | Parameters | JSUT | JVNV | TEDxJP-10K | FLEURS | SpeechBSD | Mean | Mean, flex | Mean, kana |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [whisper-ja-22M](https://huggingface.co/efwkjn/whisper-ja-22M)¹ | 21.8M | 13.7% | 8.3% | 19.3% | 18.4% | 14.8% | 15.5% | 13.3% | 8.5% |
+| [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 9.1% | 11.5% | 12.7% | 10.5% | 8.5% | 10.8% | 8.6% | 5.8% |
+| [moonshine-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-tiny-ja) | 27.1M | 10.5% | 14.9% | 22.1% | 12.7% | 11.0% | 15.5% | 12.4% | 9.0% |
+| **chibi-asr** | 27.7M | **10.0%** | **9.5%** | **16.8%** | **9.3%** | **8.8%** | **12.1%** | **9.6%** | **6.7%** |
+| chibi-asr, decoder only | 27.7M | 11.1% | 11.3% | 15.1% | 9.6% | 9.9% | 12.3% | 9.4% | 6.1% |
+| [whisper-tiny](https://huggingface.co/openai/whisper-tiny), language ja² | 37.8M | 34.7% | 86.1% | 39.5% | 41.1% | 39.1% | 44.9% | 42.2% | 31.0% |
+| [whisper-ja-51M](https://huggingface.co/efwkjn/whisper-ja-51M)¹ | 51.4M | 9.3% | 6.4% | 14.4% | 9.9% | 9.8% | 10.8% | 8.5% | 5.7% |
+| [moonshine-base-ja](https://huggingface.co/moonshine-ai/moonshine-base-ja) | 61.5M | 9.6% | 17.8% | 20.2% | 10.5% | 14.7% | 15.2% | 11.3% | 8.7% |
+| [whisper-base](https://huggingface.co/openai/whisper-base), language ja² | 72.6M | 24.0% | 66.4% | 25.3% | 25.1% | 19.4% | 30.0% | 27.5% | 19.2% |
+| [japanese-wav2vec2-base-rs35kh](https://huggingface.co/reazon-research/japanese-wav2vec2-base-rs35kh) | 96.7M | 10.3% | 16.0% | 16.2% | 15.0% | 12.5% | 13.9% | 10.8% | 8.6% |
+| [japanese-zipformer-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-zipformer-base-k2-rs35kh) | 98.2M | 9.6% | 9.6% | 12.5% | 10.7% | 9.1% | 10.7% | 8.3% | 8.1% |
+| [japanese-hubert-base-k2-rs35kh](https://huggingface.co/reazon-research/japanese-hubert-base-k2-rs35kh) | 98.4M | 9.8% | 25.1% | 11.7% | 10.6% | 9.0% | 12.6% | 8.7% | 7.2% |
+| [moonshine-streaming-small-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-small-ja) | 112.9M | 7.8% | 8.8% | 10.2% | 7.4% | 10.1% | 9.0% | 6.9% | 4.8% |
+| [kodama-ja-streaming-small](https://huggingface.co/ayousanz/kodama-ja-streaming-small)³ | 140.1M | 25.9% | 13.2% | 36.1% | 14.7% | 16.2% | 25.4% | 22.6% | 18.9% |
+| [reazonspeech-k2-v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) | 159M | 6.3% | 8.2% | 8.7% | 7.2% | 5.4% | 7.4% | 4.4% | 3.3% |
+| [whisper-small-ja](https://huggingface.co/vumichien/whisper-small-ja) | 241.7M | 17.1% | 24.3% | 24.0% | 16.6% | 14.7% | 20.2% | 17.2% | 12.6% |
+| [whisper-large-v3](https://huggingface.co/openai/whisper-large-v3), language ja⁴ | 1.55B | 6.9% | 5.8% | 8.9% | 5.1% | 5.1% | 7.0% | 4.9% | 3.4% |
 
 chibi-asr is the text `recognize` gives, the decoder's and the CTC's candidates rescored together; "decoder only" is the decoder's best beam alone.
 
 1. The cards of whisper-ja-22M and whisper-ja-51M name their training sets only briefly, and list TEDxJP and Saruwatari Lab data among their test sets.
 2. Whisper tiny and base often repeat one sound up to the token limit on JVNV's emotional speech.
 3. kodama-ja-streaming-small often stops early or repeats itself on JSUT and TEDxJP-10K.
+4. Haas-ja-v1.0's card gives whisper-large-v3 a mean of 7.22%, decoded its own way.
 
 In the browser, with int8 weights (a 30.0 MB file) and 61.3 MB of WebAssembly memory, chibi-asr runs 29.7 times faster than real time with relaxed SIMD and 20.6 times with SIMD. The time includes the half second of silence `recognize` adds on each side of an utterance.
 
@@ -112,7 +113,7 @@ uv run modal run --detach src/chibi_asr/modal/app.py::train --name final
 uv run modal volume get chibi-asr /runs/final/40000 runs/final
 ```
 
-For asr-ja-bench, put `jsut_ver1.1.zip`, `jvnv_ver1.zip` and `TEDxJP-10K_v1.1` (reconstructed with [its repository](https://github.com/laboroai/TEDxJP-10K)'s instructions) in `/eval/asr-ja-bench-v1.1/upstream/` on the volume; FLEURS and SpeechBSD come from the Hugging Face Hub, and SpeechBSD asks you to accept its terms first.
+For asr-ja-bench, put `jsut_ver1.1.zip`, `jvnv_ver1.zip` and `TEDxJP-10K_v1.1` (reconstructed with [its repository](https://github.com/laboroai/TEDxJP-10K)'s instructions) in `/eval/asr-ja-bench-v1.1/upstream/` on the volume; FLEURS and SpeechBSD come from the Hugging Face Hub, and SpeechBSD asks you to accept its terms first. The evaluation scores with jacer 1.2.0, the `bench` dependency group (`uv sync --group bench` to run `chibi-asr evaluate --bench` locally).
 
 ```sh
 uv run modal run src/chibi_asr/modal/app.py::asr_ja_bench
@@ -127,7 +128,7 @@ To run a model you trained in the browser, convert it and load it with
 - The training audio is [ReazonSpeech v2](https://huggingface.co/datasets/reazon-research/reazonspeech), used under Article 30-4 of the Japanese Copyright Act and not redistributed, and the Japanese train and other sets of [Common Voice 17](https://commonvoice.mozilla.org/) (CC0).
 - The Whisper large-v3 transcripts of ReazonSpeech ([japanese-asr/whisper_transcriptions.reazonspeech.all](https://huggingface.co/datasets/japanese-asr/whisper_transcriptions.reazonspeech.all), no terms stated on its card) only select which captions to train on; they are not used as labels.
 - The text injection uses sentences of Japanese Wikipedia ([wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia), 20231101.ja, CC BY-SA 4.0), and [Haqumei](https://github.com/o24s/haqumei) (Apache-2.0) gives the readings of all the training data.
-- The benchmarks use [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1 with [JSUT](https://sites.google.com/site/shinnosuketakamichi/publication/jsut), [JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus) (CC BY-SA 4.0), [TEDxJP-10K](https://github.com/laboroai/TEDxJP-10K) (Apache-2.0), [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0) and [SpeechBSD](https://github.com/ku-nlp/speechBSD) (CC BY-NC-SA 4.0), and compare with the models in the table, each under its own license.
+- The benchmarks use [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench) v1.1 with [JSUT](https://sites.google.com/site/shinnosuketakamichi/publication/jsut), [JVNV](https://sites.google.com/site/shinnosuketakamichi/research-topics/jvnv_corpus) (CC BY-SA 4.0), [TEDxJP-10K](https://github.com/laboroai/TEDxJP-10K) (Apache-2.0), [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0) and [SpeechBSD](https://github.com/ku-nlp/speechBSD) (CC BY-NC-SA 4.0), are scored with [jacer](https://github.com/third-intelligence/jacer) (Apache-2.0), and compare with the models in the table, each under its own license.
 
 ## License
 

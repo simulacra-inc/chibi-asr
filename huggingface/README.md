@@ -65,13 +65,15 @@ console.log(JSON.parse(recognizer.recognize(samples)).sel);   // samples: an Int
 ## Benchmarks
 
 Character error rate of the display text on [asr-ja-bench](https://huggingface.co/datasets/third-intelligence/asr-ja-bench)
-v1.1 (18,318 utterances), punctuation and symbols removed and numbers written one way on both sides:
+v1.1 (18,318 utterances), scored with [jacer](https://github.com/third-intelligence/jacer) 1.2 as
+[Haas-ja-v1.0's card](https://huggingface.co/third-intelligence/Haas-ja-v1.0) scores it: CER strict in each set, and
+the mean over the sets weighted by their hours, with CER flex and CER kana beside it:
 
-| Model | Parameters | JSUT | JVNV | TEDxJP-10K | FLEURS | SpeechBSD | All |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| chibi-asr | 27.7M | 10.1% | 9.5% | 16.9% | 9.4% | 8.9% | 12.7% |
-| [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 9.1% | 11.6% | 12.7% | 10.5% | 8.6% | 10.9% |
-| [whisper-ja-22M](https://huggingface.co/efwkjn/whisper-ja-22M) | 21.8M | 13.7% | 8.3% | 19.4% | 18.5% | 14.9% | 15.9% |
+| Model | Parameters | JSUT | JVNV | TEDxJP-10K | FLEURS | SpeechBSD | Mean | Mean, flex | Mean, kana |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| chibi-asr | 27.7M | 10.0% | 9.5% | 16.8% | 9.3% | 8.8% | 12.1% | 9.6% | 6.7% |
+| [moonshine-streaming-tiny-ja](https://huggingface.co/moonshine-ai/moonshine-streaming-tiny-ja) | 27.0M | 9.1% | 11.5% | 12.7% | 10.5% | 8.5% | 10.8% | 8.6% | 5.8% |
+| [whisper-ja-22M](https://huggingface.co/efwkjn/whisper-ja-22M) | 21.8M | 13.7% | 8.3% | 19.3% | 18.4% | 14.8% | 15.5% | 13.3% | 8.5% |
 
 In Chrome on an Apple M5, on one thread, chibi-runtime runs the int8 file 29.7 times faster than real time with relaxed
 SIMD and 20.6 times with SIMD, on 500 sentences of JSUT.

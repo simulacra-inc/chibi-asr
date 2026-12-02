@@ -1,9 +1,13 @@
-"""Error rates: the display after text.eval_form on both sides, and the kana without `_` and `？`.
+"""Error rates: the display after text.eval_form on both sides, and the kana without `_` and `？`; asr-ja-bench with jacer.
 
 `chibi-asr evaluate <checkpoint> --test fleurs=fleurs_test.npz ... --dev fleurs=fleurs_dev.npz ...`
 transcribes every set with infer.Recognizer, chooses w_ctc and b_len on the first 2,000 utterances of each dev set (the
 mean of their display error rates), and scores the test sets with them. --write puts the chosen weights into the
 checkpoint's config.json.
+
+`--bench jsut=jsut.npz ...` scores asr-ja-bench's subsets as Haas-ASR's examples/evaluate_asr_ja_bench.py reports the
+benchmark: jacer's CER strict, flex and kana, micro-averaged within each subset and weighted by hours over them. jacer
+(the bench dependency group) pins every dictionary and table its scores depend on.
 """
 import argparse
 import itertools
@@ -87,7 +91,7 @@ def transcribe(rec, waves, targets, texts, stream):
     for w, target, text in zip(waves, targets, texts):
         samples = w.astype(np.float32) / 32768
         r = rec.recognize(samples)
-        rows.append({"text": text, "target": target, "kana": r.kana, "ctc": r.ctc,
+        rows.append({"text": text, "target": target, "seconds": len(w) / 16000, "kana": r.kana, "ctc": r.ctc,
                      "decoder": r.beams[0][0] if r.beams else "",
                      "cands": [[c.text, c.decoder, c.ctc, len(c.tokens)] for c in r.candidates]})
         if stream:
@@ -123,6 +127,39 @@ def show(name, scores):
         f"{k} {v:.2%}" for k, v in scores.items() if k != "utterances")
 
 
+BENCH_OUTPUTS = {"rescored": "sel", "decoder": "decoder", "display CTC": "ctc"}
+
+
+def bench(sets, w, b):
+    """{subset: transcribed rows} of asr-ja-bench -> jacer's scores of each output, per subset and weighted."""
+    import jacer
+    scores = {}
+    for name, rows in sets.items():
+        for r in rows:
+            j = pick(r, w, b)
+            r["sel"] = "" if j is None else r["cands"][j][0]
+        refs = [r["text"] for r in rows]
+        scores[name] = {"utterances": len(rows), "hours": sum(r["seconds"] for r in rows) / 3600,
+                        **{k: jacer.cer(refs, [r[f] for r in rows], jacer.METRICS) for k, f in BENCH_OUTPUTS.items()}}
+    return {"subsets": scores, "weighted": weighted(scores), "scoring": jacer.scoring_environment()}
+
+
+def weighted(subsets):
+    """{subset: {"hours", output: {metric: rate}}} -> {output: {metric: the rates' mean weighted by hours}}."""
+    total = sum(s["hours"] for s in subsets.values())
+    first = next(iter(subsets.values()))
+    return {k: {m: sum(s[k][m] * s["hours"] for s in subsets.values()) / total for m in first[k]}
+            for k in BENCH_OUTPUTS}
+
+
+def show_bench(scores):
+    lines = []
+    for name, s in [*scores["subsets"].items(), ("weighted", scores["weighted"])]:
+        lines.append(f"{name}: " + "; ".join(f"{k} " + ", ".join(f"{m} {v:.2%}" for m, v in s[k].items())
+                                             for k in BENCH_OUTPUTS))
+    return "\n".join(lines)
+
+
 def choose_weights(dev):
     """{name: rows} -> (w_ctc, b_len) with the lowest mean display error rate over the dev sets."""
     counted = []
@@ -148,6 +185,7 @@ def main(argv):
     ap.add_argument("checkpoint", type=Path)
     ap.add_argument("--test", action="append", default=[], help="name=npz (repeatable)")
     ap.add_argument("--dev", action="append", default=[], help="name=npz (repeatable); chooses w_ctc and b_len")
+    ap.add_argument("--bench", action="append", default=[], help="subset=npz of asr-ja-bench (repeatable); jacer")
     ap.add_argument("--out", type=Path, help="folder for each set's rows as JSON and scores.json")
     ap.add_argument("--write", action="store_true", help="write the chosen w_ctc and b_len into config.json")
     args = ap.parse_args(argv)
@@ -172,6 +210,17 @@ def main(argv):
     if len(args.test) > 1:
         scores["all"] = score(every, w, b)
         print(show("all", scores["all"]), flush=True)
+    if args.bench:
+        sets = {}
+        for spec in args.bench:
+            name, path = spec.split("=", 1)
+            sets[name] = transcribe(rec, *load_eval(path), stream=False)
+        scores["asr-ja-bench"] = bench(sets, w, b)
+        print(show_bench(scores["asr-ja-bench"]), flush=True)
+        if args.out:
+            args.out.mkdir(parents=True, exist_ok=True)
+            for name, rows in sets.items():
+                (args.out / f"bench-{name}.json").write_text(json.dumps(rows, ensure_ascii=False))
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "scores.json").write_text(json.dumps({"w_ctc": w, "b_len": b, "test": scores}, indent=1))

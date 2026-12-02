@@ -1,6 +1,13 @@
 import numpy as np
+import pytest
 
-from chibi_asr.evaluate import score, transcribe
+from chibi_asr.evaluate import BENCH_OUTPUTS, score, transcribe, weighted
+
+
+def test_bench_overall_weights_subsets_by_hours_not_by_utterances():
+    subsets = {"short": {"utterances": 900, "hours": 1.0, **{k: {"cer_strict": 0.1} for k in BENCH_OUTPUTS}},
+               "long": {"utterances": 100, "hours": 3.0, **{k: {"cer_strict": 0.3} for k in BENCH_OUTPUTS}}}
+    assert weighted(subsets)["rescored"]["cer_strict"] == pytest.approx(0.25)
 
 
 def test_scoring_rescores_as_recognize_does_and_pools_sets(tiny):

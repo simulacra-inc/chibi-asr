@@ -23,6 +23,8 @@ chibi-asr = "chibi_asr.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "soundfile>=0.12,<1"]
+# jacer 1.2.0 (metrics v1.2) scores asr-ja-bench, as Haas-ASR reports it.
+bench = ["jacer @ git+https://github.com/third-intelligence/jacer@b861959fe0a8f67f47c848d19c1a9cb8a32e1c2e"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
