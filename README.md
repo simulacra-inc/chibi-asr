@@ -14,7 +14,7 @@
   <img alt="Python 3.11" src="assets/badges/python.svg">
 </p>
 
-chibi-asr is in development, and its weights are not published yet.
+The weights are on Hugging Face at [simulacra-inc/chibi-asr](https://huggingface.co/simulacra-inc/chibi-asr), with chibi-runtime's int8 and int4 files for the browser beside them.
 
 ## Benchmarks
 
@@ -75,7 +75,11 @@ uv sync
 
 ## Quick start
 
-A checkpoint is a folder with `model.safetensors` and `config.json`.
+A checkpoint is a folder with `model.safetensors` and `config.json`. The released one is downloaded with the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli):
+
+```sh
+hf download simulacra-inc/chibi-asr model.safetensors config.json --local-dir runs/base
+```
 
 ```python
 import chibi_asr
